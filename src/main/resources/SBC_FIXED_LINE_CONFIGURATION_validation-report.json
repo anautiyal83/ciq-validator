@@ -1,0 +1,93 @@
+{
+  "nodeType" : "SBC",
+  "activity" : "FIXED_LINE_CONFIGURATION",
+  "status" : "FAILED",
+  "totalErrors" : 1,
+  "globalErrors" : [ ],
+  "sheets" : [ {
+    "sheetName" : "CRFTargetList",
+    "status" : "PASSED",
+    "rowsChecked" : 7,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "PeeringSDPProfileTable",
+    "status" : "PASSED",
+    "rowsChecked" : 7,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "ServiceProfileTable",
+    "status" : "PASSED",
+    "rowsChecked" : 1,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "BorderGatewayPublishedRealmTable",
+    "status" : "PASSED",
+    "rowsChecked" : 5,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "IbcfVirtualNetworkTable",
+    "status" : "FAILED",
+    "rowsChecked" : 3,
+    "errors" : [ {
+      "rowNumber" : 4,
+      "column" : "ID",
+      "value" : null,
+      "message" : "Column 'ID' is required but is empty"
+    } ]
+  }, {
+    "sheetName" : "PFEDPortTable",
+    "status" : "PASSED",
+    "rowsChecked" : 3,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "PublishedRealmTable",
+    "status" : "PASSED",
+    "rowsChecked" : 4,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "IbcfSipProfileTable",
+    "status" : "PASSED",
+    "rowsChecked" : 2,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "IbcfTrunkGroupTable",
+    "status" : "PASSED",
+    "rowsChecked" : 2,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "CRFDATable",
+    "status" : "PASSED",
+    "rowsChecked" : 2,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "CRFRoutePlan",
+    "status" : "PASSED",
+    "rowsChecked" : 2,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "CRFRoutePriorityList",
+    "status" : "PASSED",
+    "rowsChecked" : 1,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "CRFRouteProfile",
+    "status" : "PASSED",
+    "rowsChecked" : 1,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "CRFTreatment",
+    "status" : "PASSED",
+    "rowsChecked" : 1,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "CRFHostURITable",
+    "status" : "PASSED",
+    "rowsChecked" : 1,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "IbcfIngressTrunkGroupMappingTable",
+    "status" : "PASSED",
+    "rowsChecked" : 3,
+    "errors" : [ ]
+  } ]
+}

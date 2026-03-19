@@ -1,0 +1,148 @@
+{
+  "nodeType" : "SBC",
+  "activity" : "FIXED_LINE_CONFIGURATION",
+  "status" : "FAILED",
+  "totalErrors" : 12,
+  "globalErrors" : [ ],
+  "sheets" : [ {
+    "sheetName" : "CRFTargetList",
+    "status" : "FAILED",
+    "rowsChecked" : 7,
+    "errors" : [ {
+      "rowNumber" : 4,
+      "column" : "NAME",
+      "value" : null,
+      "message" : "Column 'NAME' is required but is empty"
+    }, {
+      "rowNumber" : 5,
+      "column" : "NAME",
+      "value" : null,
+      "message" : "Column 'NAME' is required but is empty"
+    }, {
+      "rowNumber" : 5,
+      "column" : "Record.LOCATION",
+      "value" : "Non-Access",
+      "message" : "Value 'Non-Access' not in allowed values: [Access, Core]"
+    }, {
+      "rowNumber" : 5,
+      "column" : "Record.TARGET_LIST_SELECTION_OPTION",
+      "value" : "Weight/Order/Priority",
+      "message" : "Value 'Weight/Order/Priority' not in allowed values: [Order/Priority/Weight, TOD Cost Index]"
+    }, {
+      "rowNumber" : 6,
+      "column" : "NAME",
+      "value" : null,
+      "message" : "Column 'NAME' is required but is empty"
+    }, {
+      "rowNumber" : 6,
+      "column" : "Record.CRFTargetListEntry.ORDER",
+      "value" : "30",
+      "message" : "Value '30' not in allowed values: [10, 20]"
+    }, {
+      "rowNumber" : 7,
+      "column" : "NAME",
+      "value" : null,
+      "message" : "Column 'NAME' is required but is empty"
+    }, {
+      "rowNumber" : 8,
+      "column" : "NAME",
+      "value" : null,
+      "message" : "Column 'NAME' is required but is empty"
+    }, {
+      "rowNumber" : 8,
+      "column" : "Record.CRFTargetListEntry.ORDER",
+      "value" : "40",
+      "message" : "Value '40' not in allowed values: [10, 20]"
+    }, {
+      "rowNumber" : 8,
+      "column" : "Record.CRFTargetListEntry.PRIORITY",
+      "value" : "40",
+      "message" : "Value '40' not in allowed values: [10, 20, 30]"
+    } ]
+  }, {
+    "sheetName" : "PeeringSDPProfileTable",
+    "status" : "PASSED",
+    "rowsChecked" : 7,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "ServiceProfileTable",
+    "status" : "FAILED",
+    "rowsChecked" : 1,
+    "errors" : [ {
+      "rowNumber" : 2,
+      "column" : "NAME",
+      "value" : "Airtel_FXS-BankOfIndia",
+      "message" : "Value length 22 exceeds maximum length 19"
+    } ]
+  }, {
+    "sheetName" : "BorderGatewayPublishedRealmTable",
+    "status" : "PASSED",
+    "rowsChecked" : 5,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "IbcfVirtualNetworkTable",
+    "status" : "FAILED",
+    "rowsChecked" : 3,
+    "errors" : [ {
+      "rowNumber" : 4,
+      "column" : "ID",
+      "value" : null,
+      "message" : "Column 'ID' is required but is empty"
+    } ]
+  }, {
+    "sheetName" : "PFEDPortTable",
+    "status" : "PASSED",
+    "rowsChecked" : 3,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "PublishedRealmTable",
+    "status" : "PASSED",
+    "rowsChecked" : 4,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "IbcfSipProfileTable",
+    "status" : "PASSED",
+    "rowsChecked" : 2,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "IbcfTrunkGroupTable",
+    "status" : "PASSED",
+    "rowsChecked" : 2,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "CRFDATable",
+    "status" : "PASSED",
+    "rowsChecked" : 2,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "CRFRoutePlan",
+    "status" : "PASSED",
+    "rowsChecked" : 2,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "CRFRoutePriorityList",
+    "status" : "PASSED",
+    "rowsChecked" : 1,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "CRFRouteProfile",
+    "status" : "PASSED",
+    "rowsChecked" : 1,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "CRFTreatment",
+    "status" : "PASSED",
+    "rowsChecked" : 1,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "CRFHostURITable",
+    "status" : "PASSED",
+    "rowsChecked" : 1,
+    "errors" : [ ]
+  }, {
+    "sheetName" : "IbcfIngressTrunkGroupMappingTable",
+    "status" : "PASSED",
+    "rowsChecked" : 3,
+    "errors" : [ ]
+  } ]
+}
