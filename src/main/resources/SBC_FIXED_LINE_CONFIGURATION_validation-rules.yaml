@@ -38,7 +38,9 @@ sheets:
         minValue: 1
         maxValue: 6000
       NAME:
-        required: true
+        requiredWhen:
+          column: Action
+          value: CREATE
         minLength: 1
         maxLength: 19
       Record.TARGET_LIST_ID:
@@ -65,7 +67,7 @@ sheets:
         minValue: 0
         maxValue: 100
       Record.TARGET_LIST_SELECTION_OPTION:
-        allowedValues: ["Order/Priority/Weight", "TOD Cost Index"]
+        allowedValues: ["Order/Priority/Weight","Weight/Order/Priority", "TOD Cost Index"]
 
 ########### PeeringSDPProfileTable ##############
   PeeringSDPProfileTable:

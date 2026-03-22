@@ -53,6 +53,24 @@ public class CiqValidatorTest {
                         e.getRowNumber(), e.getColumn(), e.getValue(), e.getMessage());
             }
         }
+
+        // Grouping summary is populated only on PASSED
+        if ("PASSED".equals(report.getStatus())) {
+            System.out.println("\n=== Grouping Summary ===");
+            System.out.println("NODE_NAMES="          + String.join(",", report.getNodeNames()));
+            System.out.println("TOTAL_NODES_COUNT="   + report.getTotalNodesCount());
+            System.out.println("CHILD_ORDERS="        + String.join(",", report.getChildOrders()));
+            System.out.println("CHILD_ORDERS_COUNT="  + report.getChildOrdersCount());
+
+            assertFalse("NODE_NAMES must not be empty on PASSED", report.getNodeNames().isEmpty());
+            assertTrue("TOTAL_NODES_COUNT must match NODE_NAMES size",
+                    report.getTotalNodesCount() == report.getNodeNames().size());
+            assertFalse("CHILD_ORDERS must not be empty on PASSED", report.getChildOrders().isEmpty());
+            assertTrue("CHILD_ORDERS_COUNT must match CHILD_ORDERS size",
+                    report.getChildOrdersCount() == report.getChildOrders().size());
+            assertTrue("CHILD_ORDERS_COUNT must be >= TOTAL_NODES_COUNT",
+                    report.getChildOrdersCount() >= report.getTotalNodesCount());
+        }
     }
 
     @Test

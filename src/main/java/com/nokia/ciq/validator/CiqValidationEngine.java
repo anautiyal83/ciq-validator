@@ -112,6 +112,13 @@ public class CiqValidationEngine {
         }
 
         report.finalise();
+        if ("PASSED".equals(report.getStatus())) {
+            report.populateGroupingSummary(index);
+            log.info("NODE_NAMES={}", String.join(",", report.getNodeNames()));
+            log.info("TOTAL_NODES_COUNT={}", report.getTotalNodesCount());
+            log.info("CHILD_ORDERS={}", String.join(",", report.getChildOrders()));
+            log.info("CHILD_ORDERS_COUNT={}", report.getChildOrdersCount());
+        }
         log.info("Validation complete: {} — {} error(s)", report.getStatus(), report.getTotalErrors());
         return report;
     }
