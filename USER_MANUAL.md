@@ -180,6 +180,16 @@ for (SheetValidationResult sheet : report.getSheets()) {
             + " | " + error.getMessage());
     }
 }
+
+// 6. Grouping summary — available only when status = PASSED
+if ("PASSED".equals(report.getStatus())) {
+    System.out.println("NODE_NAMES="         + String.join(",", report.getNodeNames()));
+    System.out.println("TOTAL_NODES_COUNT="  + report.getTotalNodesCount());
+    System.out.println("CHILD_ORDERS="       + String.join(",", report.getChildOrders()));
+    System.out.println("CHILD_ORDERS_COUNT=" + report.getChildOrdersCount());
+    // Use childOrders to drive per-MOP generation:
+    // SBC-1_CR1 → node="SBC-1", crGroup="CR1" → one MOP
+}
 ```
 
 ---
@@ -203,6 +213,8 @@ reports/SBC_FIXED_LINE_CONFIGURATION_validation-report.xlsx
 
 ### JSON report structure
 
+**When validation FAILS:**
+
 ```json
 {
   "nodeType": "SBC",
@@ -210,6 +222,10 @@ reports/SBC_FIXED_LINE_CONFIGURATION_validation-report.xlsx
   "status": "FAILED",
   "totalErrors": 3,
   "globalErrors": [],
+  "nodeNames": [],
+  "totalNodesCount": 0,
+  "childOrders": [],
+  "childOrdersCount": 0,
   "sheets": [
     {
       "sheetName": "CRFTargetList",
@@ -221,22 +237,27 @@ reports/SBC_FIXED_LINE_CONFIGURATION_validation-report.xlsx
           "column": "ID",
           "value": "abc",
           "message": "Value 'abc' is not a valid integer"
-        },
-        {
-          "rowNumber": 8,
-          "column": "Record.TARGET_TYPE",
-          "value": "Type 3",
-          "message": "Value 'Type 3' not in allowed values: [Type 1, Type 2, IBCF Trunk Group]"
         }
       ]
-    },
-    {
-      "sheetName": "PeeringSDPProfileTable",
-      "status": "PASSED",
-      "rowsChecked": 4,
-      "errors": []
     }
   ]
+}
+```
+
+**When validation PASSES** — grouping summary is populated:
+
+```json
+{
+  "nodeType": "SBC",
+  "activity": "FIXED_LINE_CONFIGURATION",
+  "status": "PASSED",
+  "totalErrors": 0,
+  "globalErrors": [],
+  "nodeNames": ["SBC-1", "SBC-2", "SBC-3"],
+  "totalNodesCount": 3,
+  "childOrders": ["SBC-1_CR1", "SBC-1_CR2", "SBC-2_CR1", "SBC-3_CR1"],
+  "childOrdersCount": 4,
+  "sheets": [ ... ]
 }
 ```
 
@@ -252,6 +273,31 @@ reports/SBC_FIXED_LINE_CONFIGURATION_validation-report.xlsx
 | `errors[].column` | Column name as it appears in the CIQ header row |
 | `errors[].value` | The actual cell value that failed (null if blank) |
 | `errors[].message` | Human-readable description of the violation |
+
+### Grouping summary fields (PASSED only)
+
+These fields are populated only when `status = PASSED` (zero errors). They describe the
+Node/CRGroup combinations read from the Index sheet and are used by downstream tools
+(e.g. `mop-generator-utility`) to determine how many MOPs to generate.
+
+| Field | Description | Example |
+|---|---|---|
+| `nodeNames` | Distinct node names, in Index order | `["SBC-1", "SBC-2", "SBC-3"]` |
+| `totalNodesCount` | Number of distinct nodes | `3` |
+| `childOrders` | Every `{Node}_{CRGroup}` combination — one MOP will be generated per entry | `["SBC-1_CR1", "SBC-1_CR2", "SBC-2_CR1", "SBC-3_CR1"]` |
+| `childOrdersCount` | Total number of MOPs to be generated | `4` |
+
+> **Format note:** The separator between node name and CRGroup is **underscore** (`_`) so that
+> node names containing hyphens (e.g. `SBC-1`) remain unambiguous.
+> `SBC-1_CR1` → node=`SBC-1`, crGroup=`CR1`
+
+**Log output on PASSED:**
+```
+NODE_NAMES=SBC-1,SBC-2,SBC-3
+TOTAL_NODES_COUNT=3
+CHILD_ORDERS=SBC-1_CR1,SBC-1_CR2,SBC-2_CR1,SBC-3_CR1
+CHILD_ORDERS_COUNT=4
+```
 
 ---
 
@@ -303,3 +349,5 @@ Example: `SBC_FIXED_LINE_CONFIGURATION_validation-rules.yaml`
 | `Column 'X' is required but is empty` | A mandatory column has a blank value | Fill in the required cell in the CIQ |
 | Allowed values check silently passes `Yes`/`No` as if they were `true`/`false` | YAML parsed `Yes`/`No` as booleans, not strings | Quote the values in the rules YAML: `["Yes", "No"]` — see VALIDATION_RULES_MANUAL.md |
 | `Value 'X' not in allowed values` for a numeric cell even though the value matches | Bare numbers in YAML lists are parsed as integers, not strings | Quote numbers in `allowedValues`: `["1", "2"]` instead of `[1, 2]` |
+| `childOrders` / `nodeNames` are empty even though CIQ has data | Validation failed — grouping summary is only populated on PASSED | Fix all validation errors first; re-run |
+| `childOrders` shows tables under wrong node | Index catalog column (second `Tables` column) was being read — fixed in ciq-reader | Regenerate JSON with the latest ciq-reader build |
