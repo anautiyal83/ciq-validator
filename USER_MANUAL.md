@@ -84,12 +84,13 @@ Pass this directory as `--json-dir` to the validator.
 
 ```
 java -jar ciq-validator-1.0.0-cli.jar \
-  --json-dir  <ciq-json-dir>            \
-  --node-type <NODE_TYPE>               \
-  --activity  <ACTIVITY>                \
-  --rules     <validation-rules.yaml>   \
-  --output    <report-output-dir>       \
-  --format    JSON,HTML,MSEXCEL
+  --json-dir     <ciq-json-dir>        \
+  --node-type    <NODE_TYPE>           \
+  --activity     <ACTIVITY>            \
+  --rules        <validation-rules.yaml> \
+  --output       <report-output-dir>   \
+  --format       JSON,HTML,MSEXCEL     \
+  --mop-json-dir <mop-json-output-dir>
 ```
 
 ### Arguments
@@ -102,6 +103,7 @@ java -jar ciq-validator-1.0.0-cli.jar \
 | `--rules` | Yes | Path to the YAML validation rules file |
 | `--output` | No | Directory for report output files (default: current directory) |
 | `--format` | No | Comma-separated output formats: `JSON`, `HTML`, `MSEXCEL` (default: all three) |
+| `--mop-json-dir` | No | When provided and validation **PASSES**, writes per-child-order JSON into `<dir>/<NODE>_<CRGroup>/` subfolders for use by the MOP generator |
 | `--help` / `-h` | No | Print usage and exit |
 
 ### Exit codes
@@ -121,6 +123,15 @@ java -jar ciq-validator-1.0.0-cli.jar \
   --activity  FIXED_LINE_CONFIGURATION \
   --rules     SBC_FIXED_LINE_CONFIGURATION_validation-rules.yaml \
   --output    reports
+
+# Validate and also segregate JSON by child order for MOP generation
+java -jar ciq-validator-1.0.0-cli.jar \
+  --json-dir     json-out \
+  --node-type    SBC \
+  --activity     FIXED_LINE_CONFIGURATION \
+  --rules        SBC_FIXED_LINE_CONFIGURATION_validation-rules.yaml \
+  --output       reports \
+  --mop-json-dir mop-json
 
 # Produce only an HTML report
 java -jar ciq-validator-1.0.0-cli.jar \
@@ -147,14 +158,15 @@ import com.nokia.ciq.validator.report.ReportFormat;
 // 1. Create the validator
 CiqValidator validator = new CiqValidatorImpl();
 
-// 2. Run validation
+// 2. Run validation (with optional child-order JSON segregation)
 ValidationReport report = validator.validate(
     "json-out",                                              // ciqJsonDir
     "SBC",                                                   // nodeType
     "FIXED_LINE_CONFIGURATION",                              // activity
     "SBC_FIXED_LINE_CONFIGURATION_validation-rules.yaml",   // rulesFilePath
     "reports",                                               // outputDir
-    ReportFormat.parseList("JSON,HTML,MSEXCEL")              // formats
+    ReportFormat.parseList("JSON,HTML,MSEXCEL"),             // formats
+    "mop-json"                                               // mopJsonOutputDir (null = skip)
 );
 
 // 3. Check overall result
@@ -189,6 +201,7 @@ if ("PASSED".equals(report.getStatus())) {
     System.out.println("CHILD_ORDERS_COUNT=" + report.getChildOrdersCount());
     // Use childOrders to drive per-MOP generation:
     // SBC-1_CR1 → node="SBC-1", crGroup="CR1" → one MOP
+    // Each childOrder has its own JSON folder: mop-json/SBC-1_CR1/
 }
 ```
 
@@ -210,6 +223,34 @@ reports/SBC_FIXED_LINE_CONFIGURATION_validation-report.json
 reports/SBC_FIXED_LINE_CONFIGURATION_validation-report.html
 reports/SBC_FIXED_LINE_CONFIGURATION_validation-report.xlsx
 ```
+
+### MOP JSON output (when `--mop-json-dir` is used and validation PASSES)
+
+One subfolder per child order (`<NODE>_<CRGroup>`) is created under `--mop-json-dir`, each
+containing a filtered index and per-table JSON files postfixed with `_<NODE>_<CRGroup>`:
+
+```
+mop-json/
+├── SBC-1_CR1/
+│   ├── SBC_FIXED_LINE_CONFIGURATION_index_SBC-1_CR1.json
+│   ├── SBC_FIXED_LINE_CONFIGURATION_CRFTargetList_SBC-1_CR1.json
+│   └── SBC_FIXED_LINE_CONFIGURATION_<TableName>_SBC-1_CR1.json
+├── SBC-1_CR2/
+│   ├── SBC_FIXED_LINE_CONFIGURATION_index_SBC-1_CR2.json
+│   └── ...
+├── SBC-2_CR1/
+│   └── ...
+└── SBC-3_CR1/
+    └── ...
+```
+
+Each subfolder:
+- Contains **only the rows for that node** (filtered by the `Node` column)
+- Is named `<NODE>_<CRGroup>` matching the `childOrders` list in the validation report
+- Is passed as the `--json-dir` input to the MOP generator for that specific child order
+
+> If `--mop-json-dir` is omitted, no segregation is performed.
+> Segregation only runs when validation PASSES (exit code 0).
 
 ### JSON report structure
 

@@ -2,8 +2,13 @@ package com.nokia.ciq.validator;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.nokia.ciq.reader.model.CiqIndex;
+import com.nokia.ciq.reader.model.CiqRow;
+import com.nokia.ciq.reader.model.CiqSheet;
+import com.nokia.ciq.reader.model.NodeEntry;
 import com.nokia.ciq.reader.store.CiqDataStore;
 import com.nokia.ciq.reader.store.JsonFileCiqDataStore;
+import com.nokia.ciq.reader.util.FileNamingUtil;
 import com.nokia.ciq.validator.config.ValidationRulesConfig;
 import com.nokia.ciq.validator.config.ValidationRulesLoader;
 import com.nokia.ciq.validator.model.ValidationReport;
@@ -15,6 +20,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -34,7 +40,8 @@ public class CiqValidatorImpl implements CiqValidator {
     @Override
     public ValidationReport validate(String ciqJsonDir, String nodeType, String activity,
                                      String rulesFilePath, String outputDir,
-                                     List<ReportFormat> formats) throws IOException {
+                                     List<ReportFormat> formats,
+                                     String mopJsonOutputDir) throws IOException {
         log.info("=== CIQ Validator ===");
         log.info("JSON dir:  {}", ciqJsonDir);
         log.info("Node type: {}, Activity: {}", nodeType, activity);
@@ -47,6 +54,7 @@ public class CiqValidatorImpl implements CiqValidator {
 
         ValidationRulesConfig rules = new ValidationRulesLoader().load(rulesFilePath);
         CiqDataStore store = new JsonFileCiqDataStore(ciqJsonDir, nodeType, activity);
+        CiqIndex index = store.getIndex();
         ValidationReport report = new CiqValidationEngine(store, rules).validate(nodeType, activity);
 
         // Write each requested format
@@ -69,6 +77,78 @@ public class CiqValidatorImpl implements CiqValidator {
             }
         }
 
+        // Segregate JSON by child order if validation passed and output dir is provided
+        if ("PASSED".equals(report.getStatus()) && mopJsonOutputDir != null) {
+            log.info("Segregating JSON by child order into: {}", mopJsonOutputDir);
+            segregateByChildOrder(store, index, nodeType, activity, mopJsonOutputDir);
+        }
+
         return report;
+    }
+
+    // -------------------------------------------------------------------------
+    // Child-order JSON segregation
+    // -------------------------------------------------------------------------
+
+    /**
+     * For each (Node, CRGroup) combination in the index, writes a subfolder
+     * {@code <mopJsonOutputDir>/<NODE>_<CRGroup>/} containing:
+     * <ul>
+     *   <li>A filtered index JSON with only that child order's entry</li>
+     *   <li>Per-table JSON files with rows filtered to {@code Node == entry.getNode()}</li>
+     * </ul>
+     * File names use the child-order postfix convention from {@link FileNamingUtil}.
+     */
+    private void segregateByChildOrder(CiqDataStore store, CiqIndex index,
+                                       String nodeType, String activity,
+                                       String mopJsonOutputDir) throws IOException {
+        for (NodeEntry entry : index.getEntries()) {
+            String node    = entry.getNode()    != null ? entry.getNode().trim()    : "";
+            String crGroup = entry.getCrGroup() != null ? entry.getCrGroup().trim() : "";
+            if (node.isEmpty()) continue;
+
+            String childOrder = crGroup.isEmpty() ? node : node + "_" + crGroup;
+
+            // Create child-order subfolder
+            File childDir = new File(mopJsonOutputDir, childOrder);
+            if (!childDir.exists()) childDir.mkdirs();
+
+            // Write filtered index JSON (single entry for this child order)
+            CiqIndex childIndex = new CiqIndex();
+            childIndex.setNodeType(nodeType);
+            childIndex.setActivity(activity);
+            childIndex.getEntries().add(entry);
+            childIndex.setNiamMapping(index.getNiamMapping());
+
+            String indexFileName = FileNamingUtil.indexFileName(nodeType, activity, childOrder);
+            mapper.writeValue(new File(childDir, indexFileName), childIndex);
+            log.info("  [{}] index → {}", childOrder, indexFileName);
+
+            // Write per-table JSONs filtered to this node
+            for (String tableName : entry.getTables()) {
+                CiqSheet sheet = store.getSheet(tableName);
+                if (sheet == null) {
+                    log.warn("  [{}] table '{}' not found — skipping", childOrder, tableName);
+                    continue;
+                }
+
+                // Filter rows to rows belonging to this node
+                CiqSheet filteredSheet = new CiqSheet();
+                filteredSheet.setSheetName(sheet.getSheetName());
+                filteredSheet.setColumns(sheet.getColumns());
+                List<CiqRow> filteredRows = new ArrayList<>();
+                for (CiqRow row : sheet.getRows()) {
+                    if (node.equals(row.get("Node"))) {
+                        filteredRows.add(row);
+                    }
+                }
+                filteredSheet.setRows(filteredRows);
+
+                String sheetFileName = FileNamingUtil.sheetFileName(nodeType, activity, tableName, childOrder);
+                mapper.writeValue(new File(childDir, sheetFileName), filteredSheet);
+                log.info("  [{}] table '{}' ({} rows) → {}", childOrder, tableName,
+                        filteredRows.size(), sheetFileName);
+            }
+        }
     }
 }

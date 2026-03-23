@@ -15,12 +15,13 @@ import static org.junit.Assert.*;
 
 public class CiqValidatorTest {
 
-    private static final String CIQ_FILE   = "C:/Users/DELL/Desktop/SBC-Usecase-96FixedLineconfig/96_Fixed line configuration in SBC_CIQ.xlsx";
-    private static final String JSON_DIR   = "target/ciq-json";
-    private static final String RULES_FILE = "src/main/resources/SBC_FIXED_LINE_CONFIGURATION_validation-rules.yaml";
-    private static final String OUTPUT_DIR = "target/reports";
-    private static final String NODE_TYPE  = "SBC";
-    private static final String ACTIVITY   = "FIXED_LINE_CONFIGURATION";
+    private static final String CIQ_FILE    = "C:/Users/DELL/Desktop/SBC-Usecase-96FixedLineconfig/96_Fixed line configuration in SBC_CIQ.xlsx";
+    private static final String JSON_DIR    = "target/ciq-json";
+    private static final String RULES_FILE  = "src/main/resources/SBC_FIXED_LINE_CONFIGURATION_validation-rules.yaml";
+    private static final String OUTPUT_DIR  = "target/reports";
+    private static final String MOP_JSON_DIR = "target/mop-json";
+    private static final String NODE_TYPE   = "SBC";
+    private static final String ACTIVITY    = "FIXED_LINE_CONFIGURATION";
 
     @BeforeClass
     public static void readCiq() throws Exception {
@@ -32,7 +33,7 @@ public class CiqValidatorTest {
     public void testAllFormats() throws Exception {
         ValidationReport report = new CiqValidatorImpl().validate(
                 JSON_DIR, NODE_TYPE, ACTIVITY, RULES_FILE, OUTPUT_DIR,
-                ReportFormat.parseList("JSON,HTML,MSEXCEL"));
+                ReportFormat.parseList("JSON,HTML,MSEXCEL"), MOP_JSON_DIR);
 
         assertNotNull(report);
 
@@ -70,6 +71,15 @@ public class CiqValidatorTest {
                     report.getChildOrdersCount() == report.getChildOrders().size());
             assertTrue("CHILD_ORDERS_COUNT must be >= TOTAL_NODES_COUNT",
                     report.getChildOrdersCount() >= report.getTotalNodesCount());
+
+            // Verify per-child-order folders were created
+            System.out.println("\n=== MOP JSON Segregation ===");
+            for (String childOrder : report.getChildOrders()) {
+                File childDir = new File(MOP_JSON_DIR, childOrder);
+                System.out.println("  " + childOrder + " → " + childDir.getAbsolutePath()
+                        + (childDir.exists() ? " [OK]" : " [MISSING]"));
+                assertTrue("Child-order folder missing: " + childDir, childDir.exists());
+            }
         }
     }
 
